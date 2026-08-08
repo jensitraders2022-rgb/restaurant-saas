@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Restaurant Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg pb-24">
+        <!-- Header -->
+        <div class="bg-orange-500 text-white p-4 text-center">
+            <h1 class="text-xl font-bold">Welcome to Restaurant</h1>
+            <p class="text-sm opacity-90">Table No: <span id="tableNo">4</span></p>
+        </div>
+
+        <!-- Menu List -->
+        <div class="p-4 space-y-4" id="menuList">
+            <!-- Sample Item 1 -->
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 class="font-semibold text-gray-800">Paneer Tikka</h3>
+                    <p class="text-sm text-gray-500">₹250</p>
+                </div>
+                <button onclick="addToCart('Paneer Tikka', 250)" class="bg-orange-500 text-white px-3 py-1 rounded text-sm font-medium">Add</button>
+            </div>
+            <!-- Sample Item 2 -->
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 class="font-semibold text-gray-800">Veg Biryani</h3>
+                    <p class="text-sm text-gray-500">₹180</p>
+                </div>
+                <button onclick="addToCart('Veg Biryani', 180)" class="bg-orange-500 text-white px-3 py-1 rounded text-sm font-medium">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Cart Footer -->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t p-4 shadow-top">
+        <input type="text" id="phone" placeholder="Enter Mobile Number for Discount" class="w-full border p-2 mb-2 rounded text-sm">
+        <button onclick="placeOrder()" class="w-full bg-green-600 text-white py-2 rounded-lg font-bold">Place Order</button>
+    </div>
+
+    <script>
+        const socket = io('http://localhost:5000');
+        let cart = [];
+
+        function addToCart(itemName, price) {
+            cart.push({ itemName, price, quantity: 1 });
+            alert(itemName + " added to cart!");
+        }
+
+        function placeOrder() {
+            if(cart.length === 0) {
+                alert("Cart is empty!");
+                return;
+            }
+
+            const phone = document.getElementById('phone').value;
+            const totalAmount = cart.reduce((sum, item) => sum + item.price, 0);
+
+            const orderData = {
+                restaurantId: "650c1234567890abcdef1234", // Sample ID
+                tableNumber: 4,
+                customerPhone: phone,
+                items: cart,
+                totalAmount: totalAmount,
+                discountApplied: 0,
+                finalBill: totalAmount
+            };
+
+            // Emit instant order via Socket.io
+            socket.emit('placeOrder', orderData);
+            alert("Order placed successfully! Kitchen ko bhej diya gaya hai.");
+            cart = [];
+        }
+    </script>
+</body>
+</html>

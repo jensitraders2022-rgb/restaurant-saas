@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner & Kitchen Live Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6">Live Kitchen & Reception Dashboard</h1>
+
+        <!-- Orders Container -->
+        <div id="ordersContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamic Orders will appear here -->
+            <div class="bg-white p-4 rounded-lg shadow border-l-4 border-orange-500">
+                <div class="flex justify-between font-bold text-lg mb-2">
+                    <span>Table No: 4</span>
+                    <span class="text-orange-600">Pending</span>
+                </div>
+                <p class="text-sm text-gray-600 mb-2">Customer Phone: 9876543210</p>
+                <ul class="text-sm border-t border-b py-2 my-2 space-y-1">
+                    <li>1x Paneer Tikka - ₹250</li>
+                    <li>1x Veg Biryani - ₹180</li>
+                </ul>
+                <div class="flex justify-between items-center mt-3">
+                    <span class="font-bold">Total: ₹430</span>
+                    <button class="bg-green-600 text-white px-3 py-1 rounded text-sm">Complete & Bill</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io('http://localhost:5000');
+
+        // Listen for real-time orders from customers
+        socket.on('newOrderAlert', (order) => {
+            console.log("New Order Incoming:", order);
+            
+            const container = document.getElementById('ordersContainer');
+            
+            let itemsHtml = order.items.map(i => `<li>${i.quantity}x ${i.itemName} - ₹${i.price}</li>`).join('');
+
+            const orderCard = document.createElement('div');
+            orderCard.className = "bg-white p-4 rounded-lg shadow border-l-4 border-orange-500 animate-pulse";
+            orderCard.innerHTML = `
+                <div class="flex justify-between font-bold text-lg mb-2">
+                    <span>Table No: ${order.tableNumber}</span>
+                    <span class="text-orange-600">Pending</span>
+                </div>
+                <p class="text-sm text-gray-600 mb-2">Customer Phone: ${order.customerPhone || 'N/A'}</p>
+                <ul class="text-sm border-t border-b py-2 my-2 space-y-1">${itemsHtml}</ul>
+                <div class="flex justify-between items-center mt-3">
+                    <span class="font-bold">Total: ₹${order.finalBill}</span>
+                    <button onclick="completeOrder(this)" class="bg-green-600 text-white px-3 py-1 rounded text-sm">Complete & Bill</button>
+                </div>
+            `;
+            
+            container.prepend(orderCard);
+        });
+
+        function completeOrder(btn) {
+            alert("Bill generated successfully and table freed!");
+            btn.closest('div.bg-white').remove();
+        }
+    </script>
+</body>
+</html>
